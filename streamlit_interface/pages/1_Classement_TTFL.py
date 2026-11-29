@@ -36,9 +36,9 @@ if st.session_state.mobile_layout:
     button_width = 200
 else:
     cont = st.container(horizontal=True, horizontal_alignment='center', gap="small")
-    cont_left = cont.container(horizontal_alignment='center', width=300)
+    cont_left = cont.container(horizontal_alignment='center', width=350)
     cont_center = cont.container(horizontal_alignment='center')
-    cont_right = cont.container(horizontal_alignment='center', width=300)
+    cont_right = cont.container(horizontal_alignment='center', width=350)
     cont_checkboxes = cont_left.container()
     cont_date_obj = cont_center.container(horizontal=True, horizontal_alignment='center')
     games_per_row = 4

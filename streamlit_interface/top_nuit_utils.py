@@ -46,8 +46,13 @@ def get_top_de_la_nuit(date, matched_names, byteam, show_my_pick, spoiler,
                    .then(pl.lit('@'))
                    .otherwise(pl.lit('v.')),
                  pl.col('opponent')
+                ),
+             matchup_score=pl.format(
+                 '{} - {}',
+                 pl.col('teamPoints'),
+                 pl.col('opponentPoints')
                 )
-             )
+            )
          .filter([pl.col('gameDate') == date,
                   pl.col('seconds') > 0])
          .join(avg_TTFL, on='playerName')
@@ -57,7 +62,7 @@ def get_top_de_la_nuit(date, matched_names, byteam, show_my_pick, spoiler,
                     'assists', 'reboundsOffensive', 'reboundsDefensive', 'steals', 
                     'blocks', 'turnovers', 'fieldGoalsMade', 'fieldGoalsAttempted', 
                     'threePointersMade', 'threePointersAttempted', 'freeThrowsMade', 
-                    'freeThrowsAttempted', 'plusMinusPoints',  'TTFL', 'win', 'Matchup',
+                    'freeThrowsAttempted', 'plusMinusPoints',  'TTFL', 'win', 'Matchup', 'matchup_score',
                     'avg_TTFL', 'graph_dates', 'graph_TTFLs', 'graph_opps', 'graph_wins', 'graph_ishome'
                     ])
          .collect()
@@ -93,6 +98,8 @@ def get_top_de_la_nuit(date, matched_names, byteam, show_my_pick, spoiler,
         totals['minutes'] = ''
         totals['seconds'] = 48 * 60
         totals['win'] = np.where(totals['win'] >= 1, 1, 0)
+        totals['Matchup'] = ''
+        totals['matchup_score'] = ''
         
         df = pd.concat([df, totals], ignore_index=True)
 
@@ -180,7 +187,8 @@ def get_top_de_la_nuit(date, matched_names, byteam, show_my_pick, spoiler,
                                         'FT' : 'FTpct',
                                         'TTFL' : 'perf_str',
                                         'Reb' : 'rebSplit',
-                                        'Mins' : 'ttfl_per_min'
+                                        'Mins' : 'ttfl_per_min',
+                                        'Matchup' : 'matchup_score'
                                     },
                              show_index = len(dfteam) > 10,
                              col_header_tooltips=[],

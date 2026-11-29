@@ -152,6 +152,7 @@ def get_low_game_count(date, delta=30, min_games=2) :
         result_str = (
             '&nbsp;' * 20
             + f'<b>Jours avec moins de {min_games} matchs :</b><br>'
+            + '<br>' + '&nbsp;' * 10 + '•&nbsp;&nbsp;&nbsp;&nbsp;'
             + ('<br>' + '&nbsp;' * 10 + '•&nbsp;&nbsp;&nbsp;&nbsp;').join(
                 low_game_count['result'].to_list()
             )
@@ -178,6 +179,7 @@ def get_deadline(date):
             pl.col('paris_time') >= date_dt, 
             pl.col('paris_time') < date_dt + timedelta(hours=12),
             ])
+        .sort('paris_time')
         .limit(1)
         .with_columns(hour=pl.col('paris_time').dt.strftime('%Hh%M'))
         
