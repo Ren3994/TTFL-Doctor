@@ -54,7 +54,14 @@ def get_user_pick(date=None, username='admin'):
     
 def get_next_game():
     now = datetime.now(ZoneInfo('Europe/Paris'))
+    now_nba_time = (datetime.now(ZoneInfo('America/Los_Angeles')) + 
+                    timedelta(hours=2)).strftime('%d/%m/%Y')
+
     next_game_ts = (scan_schedule()
+         .filter(
+             pl.col('gameDate') == now_nba_time,
+             is_game_type()
+         )
          .with_columns(
              paris_time=pl.col('gameDateTimeUTC').str.to_datetime(time_zone="UTC")
                                                  .dt.convert_time_zone('Europe/Paris')
@@ -62,17 +69,15 @@ def get_next_game():
          .with_columns(
              diff_dt = pl.col('paris_time') - now
              )
-         .filter(
-             pl.col('season') == latest_season(),
-             pl.col('paris_time') > now,
-             is_game_type()
-            )
-         .sort('diff_dt')
          .select('diff_dt')
+         .sort('diff_dt')
          .collect()
          .item(0, 0)
         )
-    
+        
+    if next_game_ts < timedelta(minutes=1):
+        return 'Started', ''
+
     if next_game_ts > timedelta(days=1):
         return 'Not today', 'Pas de match aujourd\'hui'
 
@@ -103,7 +108,7 @@ def send_telegram_message(message):
 def send_update(msg_if_ok=False):
 
     soon, str_soon = get_next_game()
-    if soon == 'Not today':
+    if soon in ['Not today', 'Started']:
         return
     
     df_inj = update_injury_report(return_df=True)
@@ -136,8 +141,3 @@ def send_update(msg_if_ok=False):
 
 if __name__ == '__main__':
     send_update(msg_if_ok=False)
-
-    # now = datetime.now(ZoneInfo('Europe/Paris'))
-    # midnight = (now + timedelta(days=1)).replace(hour=0, minute=0)
-
-    # print(midnight - now)
