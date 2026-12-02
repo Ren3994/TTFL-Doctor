@@ -31,13 +31,13 @@ try:                                              # files side by side ...
     from ttfl_data import (
         DATA_DIR, franchise_expr, latest_season, scan_boxscores, scan_injuries, scan_positions,
         scan_rosters, scan_schedule, scan_table, to_date, to_pl, with_legacy_columns, 
-        TEAM_STATS_SOURCE_COLUMNS, is_game_type
+        TEAM_STATS_SOURCE_COLUMNS, is_game_type, current_season
     )
 except ImportError:                               # ... or imported as part of the `data` package
     from data.ttfl_data import (
         DATA_DIR, franchise_expr, latest_season, scan_boxscores, scan_injuries, scan_positions,
         scan_rosters, scan_schedule, scan_table, to_date, to_pl, with_legacy_columns, 
-        TEAM_STATS_SOURCE_COLUMNS, is_game_type
+        TEAM_STATS_SOURCE_COLUMNS, is_game_type, current_season
     )
 
 c = pl.col
