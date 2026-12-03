@@ -1,6 +1,5 @@
 from datetime import datetime
 from tqdm import tqdm
-import streamlit as st
 import time
 import sys
 import os
@@ -139,6 +138,9 @@ def _download_missing_games(missing_df, proxy, progress, status):
 
 def update_nba_data(proxy=None, update_attempt=1, max_update_attempts=3,
                     init_database=True, progress=None, status=None):
+    
+    import streamlit as st
+
     if init_database:
         refresh_reference_data(proxy=proxy)
 
