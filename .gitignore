@@ -16,6 +16,7 @@ data/sounds
 *.db.zst
 *.csv
 *.lock
+*.txt
 
 player_clustering/
 

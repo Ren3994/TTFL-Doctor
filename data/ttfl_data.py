@@ -395,7 +395,7 @@ def get_missing_gameids() -> pl.DataFrame:
     return (
         scan_schedule()
         .filter((c('season') == current_season()) & (c("gameStatus") == 3) & (c("postponed") == 0)
-                & is_game_type())
+                & is_game_type(nba_cup_finals=True))
         .join(have, on="gameId", how="anti")
         .sort("gameDate_ymd")
         .select("gameId", "gameDate", "homeTeam", "awayTeam")

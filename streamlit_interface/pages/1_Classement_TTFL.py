@@ -69,6 +69,7 @@ cont_date_obj.text_input(
     width=120)
 if st.session_state.get("text_parse_error", False):
     custom_error('Format invalide<br>JJ/MM/AAAA', fontsize=13, container=cont_center)
+    st.stop()
         
 cont_date_obj.button("▶️", on_click=next_date)
 

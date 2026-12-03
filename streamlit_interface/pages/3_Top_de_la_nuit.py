@@ -53,14 +53,15 @@ cont_date_obj.text_input(
     width=120)
 if st.session_state.get("text_parse_error_nuit", False):
     custom_error('Format invalide<br>JJ/MM/AAAA', fontsize=13, container=cont_date_obj)
+    st.stop()
 
 cont_date_obj.button("▶️", on_click=next_date_nuit, key='next_button_nuit')
 
 cont_left.toggle('Boxscores par équipes', key='byteam', on_change=clear_boxscore_vars)
 if cont_left.toggle('Voir les Frenchies 🇫🇷'):
-    st.session_state.matched_players_nuit = FRENCHIES
+    st.session_state.matched_players_nuit = sorted(FRENCHIES)
 else:
-    if st.session_state.get('matched_players_nuit', '') == FRENCHIES:
+    if st.session_state.get('matched_players_nuit', '') == sorted(FRENCHIES):
         st.session_state.matched_players_nuit = ''
 
 spoiler = cont_right.toggle('Éviter les spoilers', key='top_nuit_spoiler')
@@ -102,8 +103,11 @@ else:
         cont_lower.button('Mon pick', on_click=show_my_pick, args=(pick, ))
             
     if st.session_state.top_nuit == 'did_not_play':
-        st.subheader(f'Pas de boxscores pour {st.session_state.matched_players_nuit[0]} '
-                     f'le {st.session_state.date_text_nuit}')
+        matched = st.session_state.matched_players_nuit
+        if isinstance(matched, str):
+            matched = [matched] if matched else []
+        who = matched[0] if len(matched) == 1 else  "ces joueurs"
+        st.subheader(f'Pas de boxscores pour {who} le {st.session_state.date_text_nuit}')
         vspace(50)
     else:
         html_tables, assets = st.session_state.top_nuit

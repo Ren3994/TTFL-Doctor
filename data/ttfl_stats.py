@@ -508,8 +508,8 @@ def top_ttfl(game_date, d: Derived | None = None, injuries: pl.DataFrame | None 
     fill_zero=False  -> they stay null, so the display layer can say "N/A" instead of a misleading "+0.0%"."""
     d = d or get_derived()
     day = to_date(game_date)
-    sched = scan_schedule().filter(c("gameDate_ymd") == day).collect()
-    yday = scan_schedule().filter(c("gameDate_ymd") == day - dt.timedelta(days=1)).collect()
+    sched = scan_schedule().filter(c("gameDate_ymd") == day, is_game_type()).collect()
+    yday = scan_schedule().filter(c("gameDate_ymd") == day - dt.timedelta(days=1), is_game_type()).collect()
     inj = (injuries if injuries is not None else scan_injuries().collect())
     inj = inj.unique(subset="player_name", keep="last", maintain_order=True)
 

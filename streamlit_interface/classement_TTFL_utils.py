@@ -123,7 +123,11 @@ def get_joueurs_blesses():
 def get_low_game_count(date, delta=30, min_games=2) :
     import polars as pl
 
-    date_dt = datetime.strptime(date, '%d/%m/%Y')
+    try:
+        date_dt = datetime.strptime(date, '%d/%m/%Y')
+    except:
+        return ''
+    
     low_game_count = (scan_schedule()
                       .filter([is_game_type(),
                                pl.col('season') == latest_season(),
@@ -166,8 +170,11 @@ def get_low_game_count(date, delta=30, min_games=2) :
 def get_deadline(date):
     import polars as pl
     from zoneinfo import ZoneInfo
-
-    date_dt = datetime.strptime(date, '%d/%m/%Y').replace(tzinfo=ZoneInfo('Europe/Paris'), hour=12)
+    
+    try:
+        date_dt = datetime.strptime(date, '%d/%m/%Y').replace(tzinfo=ZoneInfo('Europe/Paris'), hour=12)
+    except:
+        return ''
 
     b = (scan_table('schedule')
         .filter(pl.col('season') == latest_season())
