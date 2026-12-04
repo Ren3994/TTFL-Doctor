@@ -6,20 +6,10 @@ import os
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from notif_sender.notif_manager import get_user_pick, send_telegram_message
 from data.ttfl_stats import scan_boxscores, current_season, scan_schedule, scan_rosters
+from notif_sender.notif_manager import get_user_pick, send_telegram_message
 from fetchers.boxscore_fetcher import get_boxscores
 from misc.misc import TRICODE2NAME
-
-def ordinal_fr(col: str) -> pl.Expr:
-    rank = pl.col(col)
-    n = rank % 100
-
-    return (
-        pl.when(n == 1)
-        .then(pl.lit("BEST PICK"))
-        .otherwise(pl.concat_str([rank.cast(pl.String), pl.lit("ᵉ")]))
-    )
 
 def fetch_from_boxscores(pick, hier):
     player_boxscore = (scan_boxscores(current_season())
@@ -49,14 +39,18 @@ def fetch_from_nba(pick, hier):
          .collect()
          .row(0)
          )
+    
     proxy = os.environ.get('PROXY_URL', None)
     if proxy is None:
         raise ValueError('Could not load .env file')
+    
     boxscore = get_boxscores(game_date=hier, game_id=gameId, 
-                             home_team=homeTeam, visitor_team=awayTeam, proxy=proxy)
+                             home_team=homeTeam, visitor_team=awayTeam, 
+                             proxy=proxy)
+    
     player_boxscore = (pl.LazyFrame(boxscore)
-          .filter(pl.col('playerName') == pick)
-    )
+          .filter(pl.col('playerName') == pick))
+    
     return player_boxscore
     
 def build_message(player_boxscore: pl.LazyFrame, from_nba=False):

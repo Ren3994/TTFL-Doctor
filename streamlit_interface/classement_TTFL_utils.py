@@ -399,9 +399,10 @@ def df_to_html(
             if cell_links and col in cell_links:
                 cfg = cell_links[col]
                 link_name = cfg['clean'](cell_value) if cfg.get('clean') else cell_value
-                href = f"{cfg['page']}?{cfg['param']}={quote(str(link_name))}"
-                link_open = f'<a class="cell-link" href="{escape(href, quote=True)}" target="_blank">'
-                link_close = '</a>'
+                if link_name not in ['Totaux']:
+                    href = f"{cfg['page']}?{cfg['param']}={quote(str(link_name))}"
+                    link_open = f'<a class="cell-link" href="{escape(href, quote=True)}" target="_blank">'
+                    link_close = '</a>'
 
             if highlight_frenchies:
                 cell_value = french_flag(cell_value, html=True)
@@ -409,8 +410,11 @@ def df_to_html(
             cell_value = f"{link_open}{cell_value}{link_close}"
 
             if plot_tooltips and col in plot_tooltips:
-                plot_key = escape(str(getattr(row, plot_tooltips[col])), quote=True)
-                html += f'<td><div class="tooltip" data-plot="{plot_key}">{cell_value}</div></td>'
+                if cell_value not in ['Totaux']:
+                    plot_key = escape(str(getattr(row, plot_tooltips[col])), quote=True)
+                    html += f'<td><div class="tooltip" data-plot="{plot_key}">{cell_value}</div></td>'
+                else:
+                    html += f"<td>{cell_value}</td>"
 
             elif tooltips and col in tooltips:
                 tooltip_value = getattr(row, tooltips[col])

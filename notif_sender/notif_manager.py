@@ -26,7 +26,7 @@ def get_user_pick(date=None, username='admin'):
         date = datetime.now(ZoneInfo("Europe/Paris"))
     elif isinstance(date, str):
         try:
-            datetime.strptime(date, dayfirst=True)
+            date = datetime.strptime(date, '%d/%m/%Y')
         except:
             raise ValueError('Wrong date format. Try datetime object or %d/%m/%Y')
 
@@ -105,21 +105,21 @@ def send_telegram_message(message):
     )
     r.raise_for_status()
 
-def send_update(msg_if_ok=False):
+def send_update(msg_if_ok=False, date=None, username='admin'):
 
     soon, str_soon = get_next_game()
     if soon in ['Not today', 'Started']:
         return
     
     df_inj = update_injury_report(return_df=True)
-    pick = get_user_pick()
+    pick = get_user_pick(date=date, username=username)
 
     if pick is None:
         message = 'Aucun joueur n\'a été pick aujourd\'hui.' + (f"\n{str_soon}" if soon else "")
     elif pick == 'SB error':
         message = 'Impossible de charger le pick de supabase'
     elif df_inj.empty:
-        message = 'Impossible de télécharger les joueurs blessés '
+        message = 'Impossible de télécharger les joueurs blessés'
     else:
         df_pick = df_inj.loc[df_inj['player_name'] == pick]
 
@@ -140,4 +140,4 @@ def send_update(msg_if_ok=False):
     # print(message)
 
 if __name__ == '__main__':
-    send_update(msg_if_ok=False)
+    send_update(msg_if_ok=False, username='admin')
