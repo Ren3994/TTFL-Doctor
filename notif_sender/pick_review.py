@@ -60,6 +60,7 @@ def build_message(player_boxscore: pl.LazyFrame, from_nba=False):
                 .with_columns(rank=pl.col('TTFL').rank(method='min', descending=True))
                 .with_columns(
                     review=pl.format(
+                            '###########  PICK REVIEW  ###########\n\n'
                             '{} a fait un score TTFL de {}{}'
                             ' en {} min dans la {} ({}-{}) contre {}. Statline : '
                             '{} pts {} ast {} reb à {}/{} - {}/{} - {}/{} avec '
