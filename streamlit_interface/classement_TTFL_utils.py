@@ -168,6 +168,9 @@ def get_low_game_count(date, delta=30, min_games=2) :
 
 @st.cache_data(show_spinner=False)
 def get_deadline(date):
+    
+    # Only if it falls before midnight Paris time on the given date. Otherwise, return empty string.
+
     import polars as pl
     from zoneinfo import ZoneInfo
     
