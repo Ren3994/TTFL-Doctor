@@ -17,7 +17,6 @@ def fetch_from_boxscores(pick, hier):
           .sort('TTFL', descending=True)
           .with_columns(rank=pl.col('TTFL').rank(method='min', descending=True))
           .filter(pl.col('playerName') == pick)
-          .collect()
     )
     return player_boxscore
 
@@ -56,11 +55,9 @@ def fetch_from_nba(pick, hier):
 def build_message(player_boxscore: pl.LazyFrame, from_nba=False):
           
      review = (player_boxscore
-                .sort('TTFL', descending=True)
-                .with_columns(rank=pl.col('TTFL').rank(method='min', descending=True))
                 .with_columns(
                     review=pl.format(
-                            '###########  PICK REVIEW  ###########\n\n'
+                            '#########  PICK REVIEW  #########\n\n'
                             '{} a fait un score TTFL de {}{}'
                             ' en {} min dans la {} ({}-{}) contre {}. Statline : '
                             '{} pts {} ast {} reb à {}/{} - {}/{} - {}/{} avec '
@@ -68,7 +65,7 @@ def build_message(player_boxscore: pl.LazyFrame, from_nba=False):
                             pl.col('playerName'),
                             pl.col('TTFL'),
                             (
-                                pl.lit('(') + 
+                                pl.lit(' (') + 
                                 pl.when(pl.col('rank') == 1).then(pl.lit('✨ BEST PICK ✨'))
                                 .otherwise(pl.concat_str([pl.col('rank').cast(pl.String), pl.lit("ᵉ de la nuit")])) +
                                 pl.lit(')')
@@ -111,7 +108,7 @@ def send_review(username='admin'):
     
     from_nba = False
     bs = fetch_from_boxscores(pick, hier)
-    if bs.is_empty:
+    if bs.collect().is_empty():
         from_nba = True
         bs = fetch_from_nba(pick, hier)
 
