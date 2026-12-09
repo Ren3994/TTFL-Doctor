@@ -72,14 +72,15 @@ def get_next_game():
          .select('diff_dt')
          .sort('diff_dt')
          .collect()
-         .item(0, 0)
         )
-        
+
+    if next_game_ts.is_empty():
+        return 'Not today', 'Pas de match aujourd\'hui'
+    else:
+        next_game_ts = next_game_ts.item(0, 0)
+
     if next_game_ts < timedelta(minutes=1):
         return 'Started', ''
-
-    if next_game_ts > timedelta(days=1):
-        return 'Not today', 'Pas de match aujourd\'hui'
 
     midnight = (now + timedelta(days=1)).replace(hour=0, minute=0)
     dt_to_midnight = midnight - now
@@ -136,8 +137,8 @@ def send_update(msg_if_ok=False, date=None, username='admin'):
             
         message += f"\n{str_soon}" if soon else ""
     
-    send_telegram_message(message)
-    # print(message)
+    # send_telegram_message(message)
+    print(message)
 
 if __name__ == '__main__':
     send_update(msg_if_ok=False, username='admin')
