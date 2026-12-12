@@ -26,8 +26,12 @@ def fetch_from_nba(pick, hier):
             .filter(pl.col('playerName') == pick)
             .select('teamTricode')
             .collect()
-            .item(0, 0)
     )
+
+    if team.is_empty():
+        return None
+    else:
+        team = team.item(0, 0)
 
     gameId, homeTeam, awayTeam = (scan_schedule()
          .filter(
@@ -112,7 +116,11 @@ def send_review(username='admin'):
         from_nba = True
         bs = fetch_from_nba(pick, hier)
 
-    message = build_message(bs, from_nba=from_nba)
+    if bs is None:
+        message = 'Aucun match aujourd\'hui'
+    else:
+        message = build_message(bs, from_nba=from_nba)
+
     send_telegram_message(message)
     # print(message)
 
