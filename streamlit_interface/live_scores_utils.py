@@ -177,7 +177,6 @@ def get_live_games():
     upcoming_games, live_games, games_info, frames = [], [], [], []
 
     # 1 scoreboard request, then 1 request per started game, each retried on its own.
-    # (Before: any hiccup restarted the whole scoreboard + every boxscore.)
     for game in _fetch_scoreboard():
         if game['gameStatus'] == 1:
             upcoming_games.append({'homeTeam' : game['homeTeam']['teamTricode'],
